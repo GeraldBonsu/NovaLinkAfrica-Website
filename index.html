@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NovaLink Africa – Connecting Africa. Empowering Futures.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0B1F3A;
+      --gold: #F5A623;
+      --gold-dark: #d4891a;
+      --white: #FFFFFF;
+      --light-grey: #F4F6F8;
+      --charcoal: #333333;
+    }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; color: var(--charcoal); background: var(--white); overflow-x: hidden; }
+    h1,h2,h3,h4,h5,h6 { font-family: 'Montserrat', sans-serif; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      background: var(--navy); height: 70px;
+      padding: 0 5%; display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 2px 20px rgba(0,0,0,.3); transition: height .3s;
+    }
+    nav.scrolled { height: 60px; }
+    .nav-logo img { height: 38px; width: auto; display: block; }
+    .nav-links { display: flex; list-style: none; gap: 2rem; align-items: center; }
+    .nav-links a {
+      text-decoration: none; color: rgba(255,255,255,.82);
+      font-family: 'Montserrat', sans-serif; font-size: .84rem; font-weight: 500;
+      letter-spacing: .4px; transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px; }
+    .hamburger span { display: block; width: 24px; height: 2px; background: #fff; border-radius: 2px; transition: all .3s; }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-block; text-decoration: none; cursor: pointer; border: none;
+      font-family: 'Montserrat', sans-serif; font-weight: 700; border-radius: 7px;
+      transition: all .22s; letter-spacing: .3px;
+    }
+    .btn-primary { background: var(--gold); color: #fff; padding: .65rem 1.5rem; font-size: .85rem; }
+    .btn-primary:hover { background: var(--gold-dark); transform: translateY(-1px); box-shadow: 0 6px 18px rgba(245,166,35,.35); }
+    .btn-outline-white { background: transparent; color: #fff; padding: .65rem 1.5rem; font-size: .85rem; border: 2px solid rgba(255,255,255,.55); }
+    .btn-outline-white:hover { border-color: #fff; background: rgba(255,255,255,.09); }
+    .btn-lg { padding: .9rem 2.2rem; font-size: .97rem; }
+    .btn-block { width: 100%; text-align: center; padding: .85rem; }
+
+    /* ── HERO ── */
+    #home {
+      min-height: 100vh; background: var(--navy);
+      position: relative; display: flex; align-items: center; overflow: hidden;
+    }
+    .hero-bg { position: absolute; inset: 0; }
+    .hero-bg svg { position: absolute; width: 100%; height: 100%; }
+    .hero-glow {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 60% 60% at 70% 50%, rgba(245,166,35,.07) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 50% at 10% 80%, rgba(255,255,255,.02) 0%, transparent 50%);
+    }
+    .hero-content {
+      position: relative; z-index: 2; max-width: 1200px; margin: 0 auto;
+      padding: 100px 5% 120px; width: 100%;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;
+    }
+    .eyebrow {
+      display: inline-block; background: rgba(245,166,35,.13); color: var(--gold);
+      padding: .38rem 1rem; border-radius: 100px; border: 1px solid rgba(245,166,35,.3);
+      font-family: 'Montserrat', sans-serif; font-size: .72rem; font-weight: 700;
+      letter-spacing: 1.6px; text-transform: uppercase; margin-bottom: 1.4rem;
+    }
+    .hero-text h1 {
+      font-size: clamp(2.1rem, 4vw, 3.4rem); font-weight: 900;
+      color: #fff; line-height: 1.15; margin-bottom: 1.4rem;
+    }
+    .hero-text h1 em { color: var(--gold); font-style: normal; }
+    .hero-text p { color: rgba(255,255,255,.68); font-size: 1.08rem; line-height: 1.72; margin-bottom: 2.4rem; max-width: 470px; }
+    .hero-cta { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
+    .hero-visual { display: flex; justify-content: center; align-items: center; }
+    .hero-visual svg { width: 100%; max-width: 460px; }
+
+    .trust-bar {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: rgba(255,255,255,.04); border-top: 1px solid rgba(255,255,255,.07);
+      padding: 1.1rem 5%; display: flex; justify-content: center; gap: 2.5rem; flex-wrap: wrap;
+    }
+    .trust-item { display: flex; align-items: center; gap: .65rem; color: rgba(255,255,255,.65); font-size: .83rem; font-family: 'Montserrat', sans-serif; font-weight: 500; }
+    .trust-dot { width: 7px; height: 7px; background: var(--gold); border-radius: 50%; flex-shrink: 0; }
+
+    /* ── SHARED SECTION ── */
+    section { padding: 6rem 5%; }
+    .container { max-width: 1200px; margin: 0 auto; }
+    .section-label { font-family: 'Montserrat', sans-serif; font-size: .72rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); margin-bottom: .9rem; }
+    .section-title { font-size: clamp(1.75rem, 3vw, 2.45rem); font-weight: 800; color: var(--navy); line-height: 1.25; margin-bottom: 1rem; }
+    .section-title.light { color: #fff; }
+    .section-sub { color: #6b7280; font-size: 1rem; line-height: 1.72; max-width: 560px; }
+    .section-sub.light { color: rgba(255,255,255,.65); }
+
+    /* ── ABOUT ── */
+    #about { background: var(--light-grey); }
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+    .about-pillars { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 2rem; }
+    .pillar {
+      background: #fff; padding: 1.2rem; border-radius: 10px;
+      border-left: 3px solid var(--gold); box-shadow: 0 2px 10px rgba(0,0,0,.05);
+    }
+    .pillar h4 { font-size: .88rem; font-weight: 700; color: var(--navy); margin-bottom: .25rem; }
+    .pillar p { font-size: .78rem; color: #6b7280; }
+    .about-card {
+      background: var(--navy); border-radius: 20px; padding: 2.8rem;
+      color: #fff; position: relative; overflow: hidden;
+    }
+    .about-card::before {
+      content: ''; position: absolute; top: -60px; right: -40px;
+      width: 220px; height: 220px; background: rgba(245,166,35,.08); border-radius: 50%;
+    }
+    .about-card::after {
+      content: ''; position: absolute; bottom: -40px; left: -20px;
+      width: 140px; height: 140px; background: rgba(245,166,35,.05); border-radius: 50%;
+    }
+    .about-card blockquote {
+      font-family: 'Montserrat', sans-serif; font-size: 1.35rem; font-weight: 700;
+      line-height: 1.5; position: relative; z-index: 1; margin-bottom: 1.5rem;
+    }
+    .about-card blockquote em { color: var(--gold); font-style: normal; }
+    .about-card .tagline-label { font-size: .75rem; color: rgba(255,255,255,.45); text-transform: uppercase; letter-spacing: 1.5px; font-family: 'Montserrat', sans-serif; position: relative; z-index: 1; }
+
+    /* ── SERVICES ── */
+    #services { background: #fff; }
+    .services-header { text-align: center; margin-bottom: 3.5rem; }
+    .services-header .section-sub { margin: 0 auto; }
+    .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+    .service-card {
+      background: #fff; border: 1px solid #e5e7eb; border-radius: 16px;
+      padding: 2.4rem 2rem; transition: all .28s; position: relative; overflow: hidden;
+    }
+    .service-card::after {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: var(--gold); transform: scaleX(0); transition: transform .28s; transform-origin: left;
+    }
+    .service-card:hover::after { transform: scaleX(1); }
+    .service-card:hover { border-color: transparent; box-shadow: 0 20px 55px rgba(11,31,58,.11); transform: translateY(-4px); }
+    .svc-icon {
+      width: 58px; height: 58px; background: rgba(245,166,35,.1); border-radius: 14px;
+      display: flex; align-items: center; justify-content: center; margin-bottom: 1.4rem;
+    }
+    .svc-icon svg { width: 28px; height: 28px; stroke: var(--gold); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .service-card h3 { font-size: 1.15rem; font-weight: 700; color: var(--navy); margin-bottom: .65rem; }
+    .service-card p { color: #6b7280; font-size: .93rem; line-height: 1.7; margin-bottom: 1.4rem; }
+    .learn-more { color: var(--gold); font-family: 'Montserrat', sans-serif; font-size: .82rem; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: .35rem; transition: gap .2s; }
+    .learn-more:hover { gap: .6rem; }
+
+    /* ── STATS ── */
+    #stats { background: var(--navy); padding: 5rem 5%; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 1.5rem; text-align: center; }
+    .stat-item { padding: 1.5rem; border-right: 1px solid rgba(255,255,255,.08); }
+    .stat-item:last-child { border-right: none; }
+    .stat-number { display: block; font-family: 'Montserrat', sans-serif; font-size: clamp(2.4rem,4vw,3.4rem); font-weight: 900; color: var(--gold); line-height: 1; margin-bottom: .5rem; }
+    .stat-label { color: rgba(255,255,255,.65); font-size: .88rem; line-height: 1.45; }
+
+    /* ── WHY ── */
+    #why { background: var(--light-grey); }
+    .why-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4.5rem; align-items: center; }
+    .features-list { display: flex; flex-direction: column; gap: 1.6rem; }
+    .feature-item { display: flex; gap: 1.1rem; align-items: flex-start; }
+    .feat-icon {
+      width: 46px; height: 46px; background: var(--navy); border-radius: 12px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .feat-icon svg { width: 21px; height: 21px; stroke: var(--gold); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .feature-item h4 { font-size: .97rem; font-weight: 700; color: var(--navy); margin-bottom: .3rem; }
+    .feature-item p { color: #6b7280; font-size: .9rem; line-height: 1.65; }
+
+    /* ── PRICING ── */
+    #pricing { background: #fff; }
+    .pricing-header { text-align: center; margin-bottom: 3.5rem; }
+    .pricing-header .section-sub { margin: 0 auto; }
+    .pricing-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 2rem; align-items: start; }
+    .pricing-card { border: 1px solid #e5e7eb; border-radius: 16px; padding: 2.4rem 2rem; transition: all .28s; position: relative; }
+    .pricing-card:not(.featured):hover { box-shadow: 0 16px 45px rgba(0,0,0,.09); transform: translateY(-4px); }
+    .pricing-card.featured { background: var(--navy); border-color: var(--navy); transform: scale(1.03); box-shadow: 0 25px 65px rgba(11,31,58,.25); }
+    .badge-pop {
+      position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+      background: var(--gold); color: #fff; font-family: 'Montserrat', sans-serif;
+      font-size: .68rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+      padding: .32rem 1rem; border-radius: 100px;
+    }
+    .pricing-tier { font-family: 'Montserrat', sans-serif; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--gold); margin-bottom: .6rem; }
+    .pricing-name { font-size: 1.3rem; font-weight: 800; color: var(--navy); margin-bottom: .45rem; }
+    .pricing-card.featured .pricing-name { color: #fff; }
+    .pricing-desc { color: #6b7280; font-size: .88rem; margin-bottom: 1.4rem; }
+    .pricing-card.featured .pricing-desc { color: rgba(255,255,255,.55); }
+    .pricing-price { padding-bottom: 1.6rem; margin-bottom: 1.6rem; border-bottom: 1px solid #e5e7eb; }
+    .pricing-card.featured .pricing-price { border-bottom-color: rgba(255,255,255,.1); }
+    .price-amount { font-family: 'Montserrat', sans-serif; font-size: 2rem; font-weight: 900; color: var(--navy); }
+    .pricing-card.featured .price-amount { color: #fff; }
+    .price-currency { font-size: 1.1rem; vertical-align: super; font-weight: 600; }
+    .price-period { color: #9ca3af; font-size: .82rem; margin-top: .2rem; }
+    .pricing-card.featured .price-period { color: rgba(255,255,255,.45); }
+    .pricing-feats { list-style: none; display: flex; flex-direction: column; gap: .78rem; margin-bottom: 2rem; }
+    .pricing-feats li { display: flex; align-items: flex-start; gap: .65rem; font-size: .88rem; color: var(--charcoal); }
+    .pricing-card.featured .pricing-feats li { color: rgba(255,255,255,.8); }
+    .chk {
+      width: 17px; height: 17px; background: rgba(245,166,35,.15); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;
+    }
+    .chk svg { width: 9px; height: 9px; stroke: var(--gold); fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pricing-card:not(.featured) .btn-primary { background: transparent; color: var(--navy); border: 2px solid var(--navy); }
+    .pricing-card:not(.featured) .btn-primary:hover { background: var(--navy); color: #fff; box-shadow: none; transform: none; }
+
+    /* ── BILLING TABS ── */
+    .billing-tabs {
+      display: flex; gap: .35rem; background: var(--light-grey);
+      border-radius: 8px; padding: .3rem; margin-bottom: 1.4rem;
+    }
+    .billing-tab {
+      flex: 1; border: none; background: transparent; cursor: pointer;
+      font-family: 'Montserrat', sans-serif; font-size: .75rem; font-weight: 600;
+      color: #6b7280; padding: .45rem .5rem; border-radius: 6px;
+      transition: all .2s;
+    }
+    .billing-tab.active {
+      background: var(--navy); color: #fff;
+      box-shadow: 0 2px 8px rgba(11,31,58,.2);
+    }
+    .billing-tab:not(.active):hover { color: var(--navy); background: rgba(11,31,58,.07); }
+
+    /* ── CTA BANNER ── */
+    #cta { background: var(--navy); text-align: center; position: relative; overflow: hidden; }
+    #cta::before {
+      content: ''; position: absolute; top: -120px; left: 50%; transform: translateX(-50%);
+      width: 700px; height: 700px;
+      background: radial-gradient(circle, rgba(245,166,35,.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    #cta .section-title { font-size: clamp(1.9rem, 3.5vw, 2.9rem); position: relative; }
+    #cta .section-sub { margin: 0 auto 2.5rem; position: relative; }
+    .cta-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; position: relative; }
+
+    /* ── CONTACT ── */
+    #contact { background: var(--light-grey); }
+    .contact-grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 5rem; align-items: start; }
+    .contact-info h3 { font-size: 1.5rem; font-weight: 800; color: var(--navy); margin-bottom: .9rem; }
+    .contact-info p { color: #6b7280; font-size: .95rem; line-height: 1.72; margin-bottom: 2rem; }
+    .contact-details { display: flex; flex-direction: column; gap: .95rem; }
+    .contact-detail { display: flex; align-items: center; gap: .75rem; font-size: .9rem; color: var(--charcoal); }
+    .contact-detail svg { width: 17px; height: 17px; stroke: var(--gold); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+    .contact-form { background: #fff; padding: 2.5rem; border-radius: 16px; box-shadow: 0 4px 30px rgba(0,0,0,.06); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-group { margin-bottom: 1.15rem; }
+    .form-group label { display: block; font-family: 'Montserrat', sans-serif; font-size: .77rem; font-weight: 600; color: var(--navy); margin-bottom: .38rem; letter-spacing: .3px; }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%; padding: .72rem 1rem; border: 1px solid #e5e7eb; border-radius: 8px;
+      font-family: 'Inter', sans-serif; font-size: .9rem; color: var(--charcoal);
+      background: #fff; outline: none; transition: border-color .2s, box-shadow .2s;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(245,166,35,.12); }
+    .form-group textarea { resize: vertical; min-height: 100px; }
+
+    /* ── FOOTER ── */
+    footer { background: #06111f; padding: 4rem 5% 2rem; }
+    .footer-top {
+      display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 3rem;
+      padding-bottom: 3rem; margin-bottom: 2rem; border-bottom: 1px solid rgba(255,255,255,.07);
+    }
+    .footer-brand img { height: 36px; margin-bottom: 1rem; display: block; }
+    .footer-brand p { font-size: .86rem; line-height: 1.7; color: rgba(255,255,255,.45); margin-bottom: 1.4rem; }
+    .footer-col h4 { font-family: 'Montserrat', sans-serif; font-size: .82rem; font-weight: 700; color: #fff; margin-bottom: 1.1rem; letter-spacing: .4px; }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: .55rem; }
+    .footer-col ul a { text-decoration: none; color: rgba(255,255,255,.48); font-size: .86rem; transition: color .2s; }
+    .footer-col ul a:hover { color: var(--gold); }
+    .footer-bottom { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .footer-bottom p { font-size: .78rem; color: rgba(255,255,255,.3); }
+    .socials { display: flex; gap: .7rem; }
+    .soc-link {
+      width: 34px; height: 34px; border: 1px solid rgba(255,255,255,.14); border-radius: 8px;
+      display: flex; align-items: center; justify-content: center; text-decoration: none; transition: all .2s;
+    }
+    .soc-link:hover { border-color: var(--gold); background: rgba(245,166,35,.1); }
+    .soc-link svg { width: 15px; height: 15px; fill: rgba(255,255,255,.55); transition: fill .2s; }
+    .soc-link:hover svg { fill: var(--gold); }
+
+    /* ── ANIMATIONS ── */
+    .fade-up { opacity: 0; transform: translateY(28px); transition: opacity .6s ease, transform .6s ease; }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+    .d1 { transition-delay: .1s; }
+    .d2 { transition-delay: .2s; }
+    .d3 { transition-delay: .3s; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .hero-content { grid-template-columns: 1fr; text-align: center; }
+      .hero-visual { display: none; }
+      .hero-text p { margin-left: auto; margin-right: auto; }
+      .hero-cta { justify-content: center; }
+      .trust-bar { position: relative; gap: 1.5rem; }
+      .about-grid, .why-grid, .contact-grid { grid-template-columns: 1fr; gap: 3rem; }
+      .services-grid, .pricing-grid { grid-template-columns: 1fr; }
+      .pricing-card.featured { transform: none; }
+      .stats-grid { grid-template-columns: repeat(2,1fr); }
+      .footer-top { grid-template-columns: 1fr 1fr; }
+      .about-pillars { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .hamburger { display: flex; }
+      .nav-links {
+        position: fixed; top: 70px; left: 0; right: 0; background: var(--navy);
+        flex-direction: column; padding: 2rem 5%; gap: 1.4rem;
+        transform: translateY(-120%); transition: transform .3s ease;
+        box-shadow: 0 10px 30px rgba(0,0,0,.3);
+      }
+      .nav-links.open { transform: translateY(0); }
+      .nav-links a { font-size: .95rem; }
+      .form-row { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .footer-top { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════ NAV ════════════════ -->
+<nav id="navbar">
+  <a href="#home" class="nav-logo">
+    <img src="brand_assets/Novalink Logo.png" alt="NovaLink Africa">
+  </a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Solutions</a></li>
+    <li><a href="#why">Why Us</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li><a href="mailto:novalinkghana@gmail.com" class="btn btn-primary">Get Connected</a></li>
+  </ul>
+  <div class="hamburger" id="hamburger">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ════════════════ HERO ════════════════ -->
+<section id="home">
+  <div class="hero-bg">
+    <div class="hero-glow"></div>
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse">
+          <path d="M60 0L0 0 0 60" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="0.5"/>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#grid)"/>
+      <circle cx="950" cy="180" r="320" fill="rgba(245,166,35,0.04)"/>
+      <circle cx="1250" cy="650" r="200" fill="rgba(245,166,35,0.03)"/>
+      <circle cx="180" cy="700" r="250" fill="rgba(255,255,255,0.015)"/>
+    </svg>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-text">
+      <span class="eyebrow">Connecting Africa. Empowering Futures.</span>
+      <h1>Fast, Reliable Internet <em>Across Africa.</em></h1>
+      <p>NovaLink Africa bridges the digital divide — delivering affordable, high-speed connectivity to universities, rural communities, and commercial partners continent-wide.</p>
+      <div class="hero-cta">
+        <a href="mailto:novalinkghana@gmail.com" class="btn btn-primary btn-lg">Get Connected</a>
+        <a href="#services" class="btn btn-outline-white btn-lg">Partner With Us</a>
+      </div>
+    </div>
+
+    <div class="hero-visual" aria-hidden="true">
+      <svg viewBox="0 0 460 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="230" cy="210" r="185" stroke="rgba(245,166,35,0.1)" stroke-width="1" stroke-dasharray="8 6"/>
+        <circle cx="230" cy="210" r="140" stroke="rgba(245,166,35,0.17)" stroke-width="1" stroke-dasharray="4 8"/>
+        <circle cx="230" cy="210" r="95"  stroke="rgba(245,166,35,0.28)" stroke-width="1.5"/>
+        <circle cx="230" cy="210" r="46"  fill="rgba(245,166,35,0.13)" stroke="#F5A623" stroke-width="2"/>
+        <circle cx="230" cy="210" r="28"  fill="rgba(245,166,35,0.22)"/>
+        <path d="M212 210 Q221 196 230 187 Q239 196 248 210 Q239 224 230 233 Q221 224 212 210" fill="#F5A623" opacity=".85"/>
+        <!-- Node: Universities -->
+        <circle cx="230" cy="68" r="27" fill="#0B1F3A" stroke="#F5A623" stroke-width="2"/>
+        <text x="230" y="65" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="7.5" fill="#F5A623" font-weight="700">UNI</text>
+        <text x="230" y="76" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="6.5" fill="rgba(255,255,255,0.7)">ACCESS</text>
+        <!-- Node: Rural -->
+        <circle cx="76"  cy="292" r="27" fill="#0B1F3A" stroke="#F5A623" stroke-width="2"/>
+        <text x="76"  y="289" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="7.5" fill="#F5A623" font-weight="700">RURAL</text>
+        <text x="76"  y="300" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="6.5" fill="rgba(255,255,255,0.7)">COMM.</text>
+        <!-- Node: Business -->
+        <circle cx="384" cy="292" r="27" fill="#0B1F3A" stroke="#F5A623" stroke-width="2"/>
+        <text x="384" y="289" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="7.5" fill="#F5A623" font-weight="700">BIZ</text>
+        <text x="384" y="300" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="6.5" fill="rgba(255,255,255,0.7)">PARTNER</text>
+        <!-- Lines -->
+        <line x1="230" y1="156" x2="230" y2="95"  stroke="#F5A623" stroke-width="1.4" stroke-dasharray="4 4" opacity=".6"/>
+        <line x1="188" y1="242" x2="101" y2="269" stroke="#F5A623" stroke-width="1.4" stroke-dasharray="4 4" opacity=".6"/>
+        <line x1="272" y1="242" x2="359" y2="269" stroke="#F5A623" stroke-width="1.4" stroke-dasharray="4 4" opacity=".6"/>
+        <circle cx="230" cy="126" r="4" fill="#F5A623" opacity=".9"/>
+        <circle cx="145" cy="256" r="4" fill="#F5A623" opacity=".9"/>
+        <circle cx="316" cy="256" r="4" fill="#F5A623" opacity=".9"/>
+        <!-- Ambient nodes -->
+        <circle cx="375" cy="76"  r="16" fill="rgba(245,166,35,0.09)" stroke="rgba(245,166,35,0.35)" stroke-width="1.5"/>
+        <circle cx="90"  cy="128" r="12" fill="rgba(245,166,35,0.09)" stroke="rgba(245,166,35,0.35)" stroke-width="1.5"/>
+        <circle cx="348" cy="362" r="13" fill="rgba(245,166,35,0.09)" stroke="rgba(245,166,35,0.35)" stroke-width="1.5"/>
+        <circle cx="120" cy="362" r="10" fill="rgba(245,166,35,0.07)" stroke="rgba(245,166,35,0.25)" stroke-width="1"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="trust-bar">
+    <div class="trust-item"><span class="trust-dot"></span>Universities Connected</div>
+    <div class="trust-item"><span class="trust-dot"></span>Rural Communities Served</div>
+    <div class="trust-item"><span class="trust-dot"></span>Business Partners</div>
+    <div class="trust-item"><span class="trust-dot"></span>Pan-African Coverage</div>
+  </div>
+</section>
+
+<!-- ════════════════ ABOUT ════════════════ -->
+<section id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="fade-up">
+        <p class="section-label">Our Mission</p>
+        <h2 class="section-title">Bridging Africa's Digital Divide</h2>
+        <p class="section-sub">We believe connectivity is a right, not a privilege. NovaLink Africa provides fast, reliable, and affordable internet built for the unique needs of Africa's students, communities, and businesses.</p>
+        <div class="about-pillars">
+          <div class="pillar"><h4>Empowering</h4><p>Unlocking potential through access</p></div>
+          <div class="pillar"><h4>Reliable</h4><p>Infrastructure you can count on</p></div>
+          <div class="pillar"><h4>Inclusive</h4><p>Built for every community</p></div>
+          <div class="pillar"><h4>Scalable</h4><p>Growing with Africa's ambition</p></div>
+        </div>
+      </div>
+      <div class="fade-up d2">
+        <div class="about-card">
+          <blockquote>"Connecting Africa.<br><em>Empowering Futures.</em>"</blockquote>
+          <p class="tagline-label">Our Guiding Tagline</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════ SERVICES ════════════════ -->
+<section id="services">
+  <div class="container">
+    <div class="services-header fade-up">
+      <p class="section-label">Our Solutions</p>
+      <h2 class="section-title">Internet Built for Every Sector</h2>
+      <p class="section-sub">Tailored connectivity that adapts to your environment, budget, and scale.</p>
+    </div>
+    <div class="services-grid">
+
+      <div class="service-card fade-up d1">
+        <div class="svc-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 3L2 9.27V20h20V9.27L12 3z"/><path d="M9 20V12h6v8"/></svg>
+        </div>
+        <h3>University Access</h3>
+        <p>Subsidised, high-speed internet for students and academic institutions. Designed to keep education connected without financial barriers.</p>
+        <a href="mailto:novalinkghana@gmail.com" class="learn-more">Learn more →</a>
+      </div>
+
+      <div class="service-card fade-up d2">
+        <div class="svc-icon">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg>
+        </div>
+        <h3>Rural Connectivity</h3>
+        <p>Extending reliable internet to underserved and remote communities across Africa. No one left offline, regardless of geography.</p>
+        <a href="mailto:novalinkghana@gmail.com" class="learn-more">Learn more →</a>
+      </div>
+
+      <div class="service-card fade-up d3">
+        <div class="svc-icon">
+          <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>
+        </div>
+        <h3>Business Solutions</h3>
+        <p>Enterprise-grade connectivity for hotels, hospitality, and commercial spaces. Scalable plans that grow with your business needs.</p>
+        <a href="mailto:novalinkghana@gmail.com" class="learn-more">Learn more →</a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════ STATS ════════════════ -->
+<section id="stats">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-item fade-up">
+        <span class="stat-number" data-target="2">0</span>
+        <span class="stat-label">Universities<br>Connected</span>
+      </div>
+      <div class="stat-item fade-up d1">
+        <span class="stat-number" data-target="14">0</span>
+        <span class="stat-label">Rural Communities<br>Served</span>
+      </div>
+      <div class="stat-item fade-up d2">
+        <span class="stat-number" data-target="25">0</span>
+        <span class="stat-label">Business<br>Partners</span>
+      </div>
+      <div class="stat-item fade-up d3">
+        <span class="stat-number" data-target="3">0</span>
+        <span class="stat-label">African Countries<br>Covered</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════ WHY ════════════════ -->
+<section id="why">
+  <div class="container">
+    <div class="why-grid">
+      <div class="fade-up">
+        <p class="section-label">Why NovaLink</p>
+        <h2 class="section-title">Built Different.<br>For Africa.</h2>
+        <p class="section-sub" style="margin-bottom:2.5rem;">We don't just provide internet — we build infrastructure that empowers communities and drives economic growth across the continent.</p>
+        <a href="mailto:novalinkghana@gmail.com" class="btn btn-primary btn-lg">Get Connected Today</a>
+      </div>
+      <div class="features-list fade-up d2">
+        <div class="feature-item">
+          <div class="feat-icon">
+            <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          </div>
+          <div>
+            <h4>Fast &amp; Reliable</h4>
+            <p>High-speed connections with 99.9% uptime SLA — your work never stops because your internet did.</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feat-icon">
+            <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          </div>
+          <div>
+            <h4>Affordable Pricing</h4>
+            <p>Flexible plans designed for Africa's economic realities. Premium internet shouldn't come at a premium cost.</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feat-icon">
+            <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </div>
+          <div>
+            <h4>Scalable Infrastructure</h4>
+            <p>From a single campus to an entire city — our infrastructure scales seamlessly to meet any demand.</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feat-icon">
+            <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+          </div>
+          <div>
+            <h4>Mission-Driven</h4>
+            <p>We exist to close Africa's digital divide. Every connection is a step toward a more equitable continent.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════ PRICING ════════════════ -->
+<section id="pricing">
+  <div class="container">
+    <div class="pricing-header fade-up">
+      <p class="section-label">Pricing</p>
+      <h2 class="section-title">Flexible Plans for Every Need</h2>
+      <p class="section-sub">Transparent, competitive pricing with no hidden costs. Choose the plan that fits your segment.</p>
+    </div>
+    <div class="pricing-grid">
+
+      <!-- Student -->
+      <div class="pricing-card fade-up d1">
+        <div class="pricing-tier">Student</div>
+        <h3 class="pricing-name">University Access</h3>
+        <p class="pricing-desc">Subsidised internet for academic institutions and students. Choose the plan that suits you.</p>
+
+        <div class="billing-tabs">
+          <button class="billing-tab active" onclick="switchBilling(1,'day','per student · billed daily',this)">Daily</button>
+          <button class="billing-tab"        onclick="switchBilling(7,'week','per student · billed weekly',this)">Weekly</button>
+          <button class="billing-tab"        onclick="switchBilling(19,'mo','per student · billed monthly',this)">Monthly</button>
+        </div>
+
+        <div class="pricing-price">
+          <div class="price-amount"><span class="price-currency">$</span><span id="uni-price">1</span><span id="uni-suffix" style="font-size:1rem;font-weight:600">/day</span></div>
+          <div class="price-period" id="uni-period">per student · billed daily</div>
+        </div>
+
+        <ul class="pricing-feats">
+          <li><span class="chk"><svg viewBox="0 0 10 10"><path d="M1.5 5l2.5 2.5 4.5-4.5"/></svg></span>Up to 50 Mbps per device</li>
+          <li><span class="chk"><svg viewBox="0 0 10 10"><path d="M1.5 5l2.5 2.5 4.5-4.5"/></svg></span>Campus-wide coverage</li>
+          <li><span class="chk"><svg viewBox="0 0 10 10"><path d="M1.5 5l2.5 2.5 4.5-4.5"/></svg></span>Student management portal</li>
+          <li><span class="chk"><svg viewBox="0 0 10 10"><path d="M1.5 5l2.5 2.5 4.5-4.5"/></svg></span>Subsidised access pricing</li>
+          <li><span class="chk"><svg viewBox="0 0 10 10"><path d="M1.5 5l2.5 2.5 4.5-4.5"/></svg></span>24/7 support</li>
+        </ul>
+        <a href="mailto:novalinkghana@gmail.com" class="btn btn-primary btn-block">Get Started</a>
+      </div>
+
+      <!-- Community — featured -->
+      <div class="pricing-card featured fade-up d2">
+        <div class="badge-pop">Most Popular</div>
+        <div class="pricing-tier">Community</div>
+        <h3 class="pricing-name">Rural Connect</h3>
+        <p class="pricing-desc">Affordable connectivity built for rural communities and local hubs.</p>
+        <div class="pricing-price">
+          <div class="price-amount" style="color:#fff"><span class="price-currency">$</span>49<span style="font-size:1rem;font-weight:600;color:rgba(255,255,255,.7)">/mo</span></div>
+          <div class="price-period">per hotspot · unlimited users</div>
+        </div>
+        <ul class="pricing-feats">
+          <li><span class="chk"><svg viewBox="0 0 10 10"><path d="M1.5 5l2.5 2.5 4.5-4.5"/></svg></span>Up to 100 Mbps shared</li>
+          <li><span class="chk"><svg viewBox="0 0 10 10"><path d="M1.5 5l2.5 2.5 4.5-4.5"/></svg></span>Unlimited simultaneous users</li>
+          <li><span class="chk"><svg viewBox="0 0 10 10"><path d="M1.5 5l2.5 2.5 4.5-4.5"/></svg></span>Solar-compatible hardware</li>
+          <li><span class="chk"><svg viewBox="0 0 10 10"><path d="M1.5 5l2.5 2.5 4.5-4.5"/></svg></span>Offline resilience mode</li>
+          <li><span class="chk"><svg viewBox="0 0 10 10"><path d="M1.5 5l2.5 2.5 4.5-4.5"/></svg></span>Community dashboard</li>
+          <li><span class="chk"><svg viewBox="0 0 10 10"><path d="M1.5 5l2.5 2.5 4.5-4.5"/></svg></span>Priority 24/7 support</li>
+        </ul>
+        <a href="mailto:novalinkghana@gmail.com" class="btn btn-primary btn-block">Get Connected</a>
+      </div>
+
+      <!-- Enterprise -->
+      <div class="pricing-card fade-up d3">
+        <div class="pricing-tier">Enterprise</div>
+        <h3 class="pricing-name">Business Solutions</h3>
+        <p class="pricing-desc">Premium connectivity for hotels, businesses, and commercial spaces.</p>
+        <div class="pricing-price">
+          <div class="price-amount">Custom</div>
+          <div class="price-period">tailored to your business scale</div>
+        </div>
+        <ul class="pricing-feats">
+          <li><span class="chk"><svg viewBox="0 0 10 10"><path d="M1.5 5l2.5 2.5 4.5-4.5"/></svg></span>Dedicated bandwidth</li>
+          <li><span class="chk"><svg viewBox="0 0 10 10"><path d="M1.5 5l2.5 2.5 4.5-4.5"/></svg></span>Custom network design</li>
+          <li><span class="chk"><svg viewBox="0 0 10 10"><path d="M1.5 5l2.5 2.5 4.5-4.5"/></svg></span>Guest WiFi management</li>
+          <li><span class="chk"><svg viewBox="0 0 10 10"><path d="M1.5 5l2.5 2.5 4.5-4.5"/></svg></span>SLA-backed uptime</li>
+          <li><span class="chk"><svg viewBox="0 0 10 10"><path d="M1.5 5l2.5 2.5 4.5-4.5"/></svg></span>Dedicated account manager</li>
+        </ul>
+        <a href="mailto:novalinkghana@gmail.com" class="btn btn-primary btn-block">Partner With Us</a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════ CTA BANNER ════════════════ -->
+<section id="cta">
+  <div class="container">
+    <p class="section-label" style="text-align:center">Take the Next Step</p>
+    <h2 class="section-title light fade-up">Ready to Get Connected?</h2>
+    <p class="section-sub light fade-up">Join universities, communities, and businesses across Africa already powered by NovaLink.</p>
+    <div class="cta-btns fade-up">
+      <a href="mailto:novalinkghana@gmail.com" class="btn btn-primary btn-lg">Get Connected</a>
+      <a href="mailto:novalinkghana@gmail.com" class="btn btn-outline-white btn-lg">Partner With Us</a>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════ CONTACT ════════════════ -->
+<section id="contact">
+  <div class="container">
+    <div class="contact-grid">
+      <div class="fade-up">
+        <p class="section-label">Contact Us</p>
+        <div class="contact-info">
+          <h3>Get in Touch</h3>
+          <p>Whether you're a university, a community leader, or a business owner — we'd love to hear from you. Our team responds within 24 hours.</p>
+        </div>
+        <div class="contact-details">
+          <div class="contact-detail">
+            <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            novalinkghana@gmail.com
+          </div>
+          <div class="contact-detail">
+            <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+            +447541935933
+          </div>
+        </div>
+      </div>
+
+      <div class="contact-form fade-up d2">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="firstName">First Name</label>
+            <input type="text" id="firstName" placeholder="John">
+          </div>
+          <div class="form-group">
+            <label for="lastName">Last Name</label>
+            <input type="text" id="lastName" placeholder="Doe">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" placeholder="john@example.com">
+        </div>
+        <div class="form-group">
+          <label for="segment">I'm interested in…</label>
+          <select id="segment">
+            <option value="">Select your segment</option>
+            <option>University / Student Access</option>
+            <option>Rural Community Connectivity</option>
+            <option>Business / Commercial Solutions</option>
+            <option>Partnership Opportunities</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="message">Message</label>
+          <textarea id="message" placeholder="Tell us about your connectivity needs…"></textarea>
+        </div>
+        <button class="btn btn-primary btn-block" id="submitBtn" onclick="handleSubmit(event)">Send Message</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════ FOOTER ════════════════ -->
+<footer>
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <img src="brand_assets/Novalink Logo.png" alt="NovaLink Africa">
+        <p>Delivering fast, reliable, and affordable internet across Africa. Bridging the digital divide — one connection at a time.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Solutions</h4>
+        <ul>
+          <li><a href="#services">University Access</a></li>
+          <li><a href="#services">Rural Connectivity</a></li>
+          <li><a href="#services">Business Solutions</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#about">About Us</a></li>
+          <li><a href="#why">Why NovaLink</a></li>
+          <li><a href="#contact">Contact</a></li>
+          <li><a href="#contact">Careers</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Connect</h4>
+        <ul>
+          <li><a href="#">LinkedIn</a></li>
+          <li><a href="#">Twitter / X</a></li>
+          <li><a href="#">Facebook</a></li>
+          <li><a href="#">Instagram</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 NovaLink Africa. All rights reserved.</p>
+      <div class="socials">
+        <a href="#" class="soc-link" aria-label="LinkedIn">
+          <svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+        </a>
+        <a href="#" class="soc-link" aria-label="Twitter">
+          <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        </a>
+        <a href="#" class="soc-link" aria-label="Facebook">
+          <svg viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Navbar shrink on scroll
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Mobile hamburger
+  document.getElementById('hamburger').addEventListener('click', () => {
+    document.getElementById('navLinks').classList.toggle('open');
+  });
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    a.addEventListener('click', () => document.getElementById('navLinks').classList.remove('open'));
+  });
+
+  // Scroll-triggered fade-up
+  const fadeObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.fade-up').forEach(el => fadeObserver.observe(el));
+
+  // Animated counters
+  const counterObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const el = e.target;
+      const target = parseInt(el.dataset.target, 10);
+      let count = 0;
+      const step = target / (1600 / 16);
+      const tick = setInterval(() => {
+        count = Math.min(count + step, target);
+        el.textContent = Math.floor(count) + '+';
+        if (count >= target) clearInterval(tick);
+      }, 16);
+      counterObserver.unobserve(el);
+    });
+  }, { threshold: 0.5 });
+  document.querySelectorAll('.stat-number').forEach(el => counterObserver.observe(el));
+
+  // Billing tab switcher for University Access card
+  function switchBilling(amount, suffix, period, btn) {
+    document.getElementById('uni-price').textContent  = amount;
+    document.getElementById('uni-suffix').textContent = '/' + suffix;
+    document.getElementById('uni-period').textContent = period;
+    btn.closest('.billing-tabs').querySelectorAll('.billing-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  // Contact form — sends directly to novalinkghana@gmail.com via Web3Forms
+  async function handleSubmit(e) {
+    e.preventDefault();
+
+    const btn = document.getElementById('submitBtn');
+    btn.textContent = 'Sending…';
+    btn.disabled = true;
+
+    const first   = document.getElementById('firstName').value.trim();
+    const last    = document.getElementById('lastName').value.trim();
+    const email   = document.getElementById('email').value.trim();
+    const segment = document.getElementById('segment').value;
+    const message = document.getElementById('message').value.trim();
+
+    const payload = {
+      access_key: '8ba8d983-2f29-4c23-b03d-d0b0824ad731',
+      from_name:  'NovaLink Africa Website',
+      subject:    'NovaLink Enquiry' + (segment ? ' – ' + segment : ''),
+      name:       first + ' ' + last,
+      email:      email,
+      message:    (segment ? 'Interest: ' + segment + '\n\n' : '') + message
+    };
+
+    try {
+      const res  = await fetch('https://api.web3forms.com/submit', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body:    JSON.stringify(payload)
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        btn.textContent    = '✓ Message Sent!';
+        btn.style.background = '#16a34a';
+        // clear the form
+        ['firstName','lastName','email','segment','message'].forEach(id => {
+          document.getElementById(id).value = '';
+        });
+      } else {
+        btn.textContent    = 'Failed — please try again';
+        btn.style.background = '#dc2626';
+      }
+    } catch (err) {
+      btn.textContent    = 'Network error — please try again';
+      btn.style.background = '#dc2626';
+    }
+
+    setTimeout(() => {
+      btn.textContent    = 'Send Message';
+      btn.style.background = '';
+      btn.disabled       = false;
+    }, 3500);
+  }
+</script>
+</body>
+</html>
