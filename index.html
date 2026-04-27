@@ -85,7 +85,15 @@
     .hero-text p { color: rgba(255,255,255,.68); font-size: 1.08rem; line-height: 1.72; margin-bottom: 2.4rem; max-width: 470px; }
     .hero-cta { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
     .hero-visual { display: flex; justify-content: center; align-items: center; }
-    .hero-visual svg { width: 100%; max-width: 460px; }
+    .hero-visual img {
+      width: 100%; max-width: 420px; height: auto;
+      filter: drop-shadow(0 0 60px rgba(245,166,35,0.25)) drop-shadow(0 0 120px rgba(245,166,35,0.1));
+      animation: float 5s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-14px); }
+    }
 
     .trust-bar {
       position: absolute; bottom: 0; left: 0; right: 0;
@@ -377,39 +385,8 @@
       </div>
     </div>
 
-    <div class="hero-visual" aria-hidden="true">
-      <svg viewBox="0 0 460 420" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="230" cy="210" r="185" stroke="rgba(245,166,35,0.1)" stroke-width="1" stroke-dasharray="8 6"/>
-        <circle cx="230" cy="210" r="140" stroke="rgba(245,166,35,0.17)" stroke-width="1" stroke-dasharray="4 8"/>
-        <circle cx="230" cy="210" r="95"  stroke="rgba(245,166,35,0.28)" stroke-width="1.5"/>
-        <circle cx="230" cy="210" r="46"  fill="rgba(245,166,35,0.13)" stroke="#F5A623" stroke-width="2"/>
-        <circle cx="230" cy="210" r="28"  fill="rgba(245,166,35,0.22)"/>
-        <path d="M212 210 Q221 196 230 187 Q239 196 248 210 Q239 224 230 233 Q221 224 212 210" fill="#F5A623" opacity=".85"/>
-        <!-- Node: Universities -->
-        <circle cx="230" cy="68" r="27" fill="#0B1F3A" stroke="#F5A623" stroke-width="2"/>
-        <text x="230" y="65" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="7.5" fill="#F5A623" font-weight="700">UNI</text>
-        <text x="230" y="76" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="6.5" fill="rgba(255,255,255,0.7)">ACCESS</text>
-        <!-- Node: Rural -->
-        <circle cx="76"  cy="292" r="27" fill="#0B1F3A" stroke="#F5A623" stroke-width="2"/>
-        <text x="76"  y="289" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="7.5" fill="#F5A623" font-weight="700">RURAL</text>
-        <text x="76"  y="300" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="6.5" fill="rgba(255,255,255,0.7)">COMM.</text>
-        <!-- Node: Business -->
-        <circle cx="384" cy="292" r="27" fill="#0B1F3A" stroke="#F5A623" stroke-width="2"/>
-        <text x="384" y="289" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="7.5" fill="#F5A623" font-weight="700">BIZ</text>
-        <text x="384" y="300" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="6.5" fill="rgba(255,255,255,0.7)">PARTNER</text>
-        <!-- Lines -->
-        <line x1="230" y1="156" x2="230" y2="95"  stroke="#F5A623" stroke-width="1.4" stroke-dasharray="4 4" opacity=".6"/>
-        <line x1="188" y1="242" x2="101" y2="269" stroke="#F5A623" stroke-width="1.4" stroke-dasharray="4 4" opacity=".6"/>
-        <line x1="272" y1="242" x2="359" y2="269" stroke="#F5A623" stroke-width="1.4" stroke-dasharray="4 4" opacity=".6"/>
-        <circle cx="230" cy="126" r="4" fill="#F5A623" opacity=".9"/>
-        <circle cx="145" cy="256" r="4" fill="#F5A623" opacity=".9"/>
-        <circle cx="316" cy="256" r="4" fill="#F5A623" opacity=".9"/>
-        <!-- Ambient nodes -->
-        <circle cx="375" cy="76"  r="16" fill="rgba(245,166,35,0.09)" stroke="rgba(245,166,35,0.35)" stroke-width="1.5"/>
-        <circle cx="90"  cy="128" r="12" fill="rgba(245,166,35,0.09)" stroke="rgba(245,166,35,0.35)" stroke-width="1.5"/>
-        <circle cx="348" cy="362" r="13" fill="rgba(245,166,35,0.09)" stroke="rgba(245,166,35,0.35)" stroke-width="1.5"/>
-        <circle cx="120" cy="362" r="10" fill="rgba(245,166,35,0.07)" stroke="rgba(245,166,35,0.25)" stroke-width="1"/>
-      </svg>
+    <div class="hero-visual">
+      <img src="brand_assets/Novalink Logo.png" alt="NovaLink Africa">
     </div>
   </div>
 
