@@ -1,3 +1,15 @@
 # Claude Code internal files
 .claude/
 CLAUDE.md
+
+# Node
+node_modules/
+screenshot-tool/node_modules/
+temporary screenshots/
+
+# WAT Framework secrets
+AI Agents/.env
+AI Agents/.tmp/
+AI Agents/client_secret*.json
+AI Agents/credentials.json
+AI Agents/token.json
