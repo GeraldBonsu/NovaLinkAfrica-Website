@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Novalink OS — v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800&display=swap" rel="stylesheet" />
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"    integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js"    integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<!-- V2 modules (load order matters — auth defines GrainOverlay used by all) -->
+<script type="text/babel" src="ios-frame.jsx"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<script type="text/babel" src="v2-auth.jsx"></script>
+<script type="text/babel" src="v2-home.jsx"></script>
+<script type="text/babel" src="v2-connect.jsx"></script>
+<script type="text/babel" src="v2-wallet.jsx"></script>
+<script type="text/babel" src="v2-session.jsx"></script>
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background:
+      radial-gradient(ellipse 100% 70% at 10% 5%,  rgba(37,57,128,0.70) 0%, transparent 60%),
+      radial-gradient(ellipse 70%  90% at 90% 95%, rgba(201,149,25,0.10) 0%, transparent 60%),
+      linear-gradient(145deg, #06091A 0%, #0E1A3E 45%, #080E28 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Sans', sans-serif;
+  }
+  input, button, select { font-family: 'DM Sans', sans-serif; }
+  ::-webkit-scrollbar { width: 0; }
+
+  /* ── Screen entrance ─────────────────────────────── */
+  .screen-enter {
+    animation: screen-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes screen-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0);    }
+  }
+
+  /* ── Tweaks toggle button ────────────────────────── */
+  #tweaks-toggle {
+    position: fixed; bottom: 20px; left: 20px; z-index: 9999;
+    width: 40px; height: 40px; border-radius: 12px;
+    background: rgba(27,44,107,0.85);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.8);
+    font-size: 16px; cursor: pointer;
+    backdrop-filter: blur(12px);
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s, transform 0.15s cubic-bezier(0.34,1.56,0.64,1);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+  }
+  #tweaks-toggle:hover {
+    background: rgba(37,57,128,0.95);
+    transform: translateY(-1px);
+  }
+  #tweaks-toggle:active { transform: scale(0.95); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<button id="tweaks-toggle" onclick="window.postMessage({type:'__activate_edit_mode'},'*')" title="Open Tweaks">⚙</button>
+
+<script type="text/babel">
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "theme":   "light",
+  "variant": "fintech"
+}/*EDITMODE-END*/;
+
+// ── Profile Screen V2 ──────────────────────────────────────────
+function ProfileScreen({ onBack, onLogout, theme }) {
+  const isDark = theme === 'dark' || theme === 'midnight';
+  const bg     = isDark ? '#0a1128' : '#F0F2F8';
+  const card   = isDark ? '#1B2C6B' : '#FFFFFF';
+  const text   = isDark ? '#FFFFFF' : '#0F1729';
+  const muted  = isDark ? 'rgba(255,255,255,0.45)' : '#6B7280';
+  const border = isDark ? 'rgba(255,255,255,0.08)' : '#EAECf4';
+  const shadow = isDark
+    ? '0 2px 8px rgba(0,0,0,0.25), 0 8px 24px rgba(0,0,0,0.2)'
+    : '0 1px 3px rgba(27,44,107,0.04), 0 4px 16px rgba(27,44,107,0.08)';
+
+  const [hoverLogout, setHoverLogout] = React.useState(false);
+  const [hoveredItem, setHoveredItem] = React.useState(null);
+
+  const menuItems = [
+    { icon: '🔔', label: 'Notifications' },
+    { icon: '🔒', label: 'Security & Privacy' },
+    { icon: '📱', label: 'Connected Devices' },
+    { icon: '❓', label: 'Help & Support' },
+    { icon: '⭐', label: 'Rate Novalink' },
+  ];
+
+  return (
+    <div className="screen-enter" style={{ flex: 1, display: 'flex', flexDirection: 'column', background: bg, overflowY: 'auto' }}>
+      <div style={{
+        background: 'linear-gradient(160deg, #253980 0%, #1B2C6B 60%, #0E1A3E 100%)',
+        padding: '12px 24px 52px',
+        borderBottomLeftRadius: 36, borderBottomRightRadius: 36,
+        position: 'relative', overflow: 'hidden',
+      }}>
+        <GrainOverlay />
+        <div style={{ position: 'relative', zIndex: 2, textAlign: 'center' }}>
+          {/* Avatar */}
+          <div style={{
+            width: 76, height: 76, borderRadius: 38, background: '#C99519',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            fontFamily: "'Space Grotesk', 'DM Sans', sans-serif", fontWeight: 700, fontSize: 30, color: '#fff',
+            margin: '0 auto 12px',
+            border: '3px solid rgba(255,255,255,0.2)',
+            boxShadow: '0 4px 20px rgba(201,149,25,0.4)',
+          }}>K</div>
+          <div style={{ color: '#fff', fontFamily: "'Space Grotesk', 'DM Sans', sans-serif", fontWeight: 700, fontSize: 20, letterSpacing: '-0.02em' }}>
+            Kwame Mensah
+          </div>
+          <div style={{ color: 'rgba(255,255,255,0.45)', fontFamily: "'DM Sans', sans-serif", fontSize: 13, marginTop: 4 }}>
+            kwame@student.ug.edu.gh
+          </div>
+          {/* Stats row */}
+          <div style={{ display: 'flex', justifyContent: 'center', gap: 24, marginTop: 16 }}>
+            {[{ v: '14', l: 'Sessions' }, { v: 'GH₵ 82', l: 'Total Spent' }, { v: '3', l: 'Locations' }].map(s => (
+              <div key={s.l} style={{ textAlign: 'center' }}>
+                <div style={{ color: '#C99519', fontFamily: "'Space Grotesk', 'DM Sans', sans-serif", fontWeight: 700, fontSize: 16 }}>{s.v}</div>
+                <div style={{ color: 'rgba(255,255,255,0.45)', fontFamily: "'DM Sans', sans-serif", fontSize: 10, marginTop: 1 }}>{s.l}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 14, paddingBottom: 24 }}>
+        <div style={{ background: card, borderRadius: 22, border: `1px solid ${border}`, overflow: 'hidden', boxShadow: shadow }}>
+          {menuItems.map((item, i) => (
+            <div
+              key={item.label}
+              onMouseEnter={() => setHoveredItem(item.label)}
+              onMouseLeave={() => setHoveredItem(null)}
+              style={{
+                display: 'flex', alignItems: 'center', gap: 14, padding: '14px 16px',
+                borderBottom: i < menuItems.length - 1 ? `1px solid ${border}` : 'none',
+                cursor: 'pointer',
+                background: hoveredItem === item.label ? (isDark ? 'rgba(255,255,255,0.04)' : '#F5F7FF') : 'transparent',
+                transition: 'background 0.15s',
+              }}>
+              <span style={{ fontSize: 18 }}>{item.icon}</span>
+              <span style={{ color: text, fontFamily: "'DM Sans', sans-serif", fontSize: 15, flex: 1 }}>{item.label}</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={muted} strokeWidth="2"><path d="M9 18l6-6-6-6"/></svg>
+            </div>
+          ))}
+        </div>
+
+        <button
+          onClick={onLogout}
+          onMouseEnter={() => setHoverLogout(true)}
+          onMouseLeave={() => setHoverLogout(false)}
+          style={{
+            background: hoverLogout ? '#FEE2E2' : '#FEF2F2',
+            border: '1.5px solid #FECACA', borderRadius: 16,
+            padding: '14px 0', fontFamily: "'DM Sans', sans-serif", fontWeight: 700,
+            fontSize: 15, color: '#DC2626', cursor: 'pointer',
+            transition: 'background 0.15s, transform 0.15s cubic-bezier(0.34,1.56,0.64,1)',
+            transform: hoverLogout ? 'translateY(-1px)' : 'none',
+          }}>Sign Out</button>
+      </div>
+    </div>
+  );
+}
+
+// ── Bottom Nav V2 ──────────────────────────────────────────────
+function BottomNav({ active, onHome, onConnect, onWallet, onProfile, theme }) {
+  const isDark   = theme === 'dark' || theme === 'midnight';
+  const bg       = isDark ? '#1B2C6B' : '#FFFFFF';
+  const inactive = isDark ? 'rgba(255,255,255,0.35)' : '#9CA3AF';
+  const accent   = '#C99519';
+
+  const tabs = [
+    { id: 'home',    label: 'Home',    handler: onHome,    icon: (c) => (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill={active==='home'?c:'none'} stroke={active==='home'?c:inactive} strokeWidth="2" strokeLinejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+    )},
+    { id: 'connect', label: 'Connect', handler: onConnect, icon: (c) => (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={active==='connect'?c:inactive} strokeWidth="2.5">
+        <path d="M1.42 9a16 16 0 0 1 21.16 0M5 12.55a11 11 0 0 1 14.08 0M10.54 16l1.46 2 1.46-2a4 4 0 0 0-2.92 0z"/>
+      </svg>
+    )},
+    { id: 'wallet',  label: 'Wallet',  handler: onWallet,  icon: (c) => (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={active==='wallet'?c:inactive} strokeWidth="2">
+        <rect x="1" y="4" width="22" height="16" rx="3"/>
+        <path d="M1 10h22"/>
+        <circle cx="17" cy="15" r="1.5" fill={active==='wallet'?c:inactive}/>
+      </svg>
+    )},
+    { id: 'profile', label: 'Profile', handler: onProfile, icon: (c) => (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={active==='profile'?c:inactive} strokeWidth="2">
+        <circle cx="12" cy="8" r="4"/>
+        <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+      </svg>
+    )},
+  ];
+
+  return (
+    <div style={{
+      background: bg,
+      borderTop: `1px solid ${isDark ? 'rgba(255,255,255,0.07)' : '#F0F2F8'}`,
+      display: 'flex', padding: '8px 0 4px',
+      backdropFilter: 'blur(12px)',
+    }}>
+      {tabs.map(t => (
+        <button key={t.id} onClick={t.handler} style={{
+          flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3,
+          background: 'none', border: 'none', cursor: 'pointer', padding: '4px 0',
+          transition: 'transform 0.15s cubic-bezier(0.34,1.56,0.64,1)',
+        }}
+        onMouseDown={e => { e.currentTarget.style.transform = 'scale(0.9)'; }}
+        onMouseUp={e => { e.currentTarget.style.transform = 'scale(1)'; }}
+        onMouseLeave={e => { e.currentTarget.style.transform = 'scale(1)'; }}>
+          {t.icon(accent)}
+          <span style={{
+            fontFamily: "'DM Sans', sans-serif", fontSize: 10, fontWeight: 600,
+            color: active === t.id ? accent : inactive,
+            transition: 'color 0.15s',
+          }}>{t.label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// ── Main App ───────────────────────────────────────────────────
+function App() {
+  const [tweaks, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  const theme = tweaks.theme;
+
+  const _qs = new URLSearchParams(window.location.search);
+  const _initScreen = _qs.get('screen') || 'splash';
+  const _mockSession = { location: 'Legon Hall', endsAt: Date.now() + 3600000, duration: 3600000, bundleLabel: '1 Hour' };
+  const _mockLocation = { code: 'NOVA-UNI-001', ...(typeof MOCK_LOCATIONS !== 'undefined' ? MOCK_LOCATIONS['NOVA-UNI-001'] : { name: 'University of Ghana — Main Library', zone: 'Academic Zone', speed: '50 Mbps', bundles: [] }) };
+  const _mockBundle = { id: '1hr', label: '1 Hour', price: 5.00 };
+
+  const [screen,           setScreen]           = React.useState(_initScreen);
+  const [walletBalance,    setWalletBalance]    = React.useState(42.00);
+  const [activeSession,    setActiveSession]    = React.useState(['session','success'].includes(_initScreen) ? _mockSession : null);
+  const [selectedLocation, setSelectedLocation] = React.useState(['bundle','success','session'].includes(_initScreen) ? _mockLocation : null);
+  const [selectedBundle,   setSelectedBundle]   = React.useState(['success'].includes(_initScreen) ? _mockBundle : null);
+  const [navTab,           setNavTab]           = React.useState(['home','connect','wallet','profile'].includes(_initScreen) ? _initScreen : 'home');
+
+  const darkBar = theme === 'dark' || theme === 'midnight';
+  const isDark  = theme === 'dark' || theme === 'midnight';
+
+  const goHome    = () => { setScreen('home');    setNavTab('home');    };
+  const goConnect = () => { setScreen('connect'); setNavTab('connect'); };
+  const goWallet  = () => { setScreen('wallet');  setNavTab('wallet');  };
+  const goProfile = () => { setScreen('profile'); setNavTab('profile'); };
+
+  function handleLocationFound(code, loc) {
+    setSelectedLocation({ code, ...loc });
+    setScreen('bundle');
+  }
+  function handlePurchase(bundle) {
+    setSelectedBundle(bundle);
+    setActiveSession({
+      location:    selectedLocation.name,
+      endsAt:      Date.now() + BUNDLE_DURATIONS[bundle.id],
+      duration:    BUNDLE_DURATIONS[bundle.id],
+      bundleLabel: bundle.label,
+    });
+    setWalletBalance(b => parseFloat((b - bundle.price).toFixed(2)));
+    setScreen('success');
+  }
+  function handleTopUpConfirm(amount) {
+    setWalletBalance(b => parseFloat((b + amount).toFixed(2)));
+    setScreen('wallet');
+  }
+
+  function renderScreen() {
+    switch (screen) {
+      case 'splash':  return <SplashScreen onDone={_qs.get('screen') === 'splash' ? () => {} : () => setScreen('login')} />;
+      case 'login':   return <LoginScreen  onLogin={goHome} onSignup={() => setScreen('signup')} theme={theme} />;
+      case 'signup':  return <SignupScreen onBack={() => setScreen('login')} onDone={goHome} theme={theme} />;
+      case 'home':    return <DashboardScreen
+                               onConnect={goConnect} onWallet={goWallet} onProfile={goProfile}
+                               walletBalance={walletBalance} activeSession={activeSession} theme={theme} />;
+      case 'connect': return <LocationEntryScreen onBack={goHome} onFound={handleLocationFound} theme={theme} />;
+      case 'bundle':  return selectedLocation
+                               ? <BundleScreen locationCode={selectedLocation.code} location={selectedLocation}
+                                   walletBalance={walletBalance} onBack={goConnect} onPurchase={handlePurchase} theme={theme} />
+                               : null;
+      case 'success': return selectedBundle && selectedLocation
+                               ? <PurchaseSuccessScreen bundle={selectedBundle} location={selectedLocation}
+                                   onDone={() => setScreen('session')} theme={theme} />
+                               : null;
+      case 'session': return activeSession && selectedLocation
+                               ? <SessionScreen session={activeSession} location={selectedLocation}
+                                   onEnd={() => { setActiveSession(null); goHome(); }} theme={theme} />
+                               : null;
+      case 'wallet':  return <WalletScreen balance={walletBalance} onBack={goHome} onTopUp={() => setScreen('topup')} theme={theme} />;
+      case 'topup':   return <TopUpScreen  onBack={() => setScreen('wallet')} onConfirm={handleTopUpConfirm} theme={theme} />;
+      case 'profile': return <ProfileScreen onBack={goHome} onLogout={() => setScreen('login')} theme={theme} />;
+      default:        return null;
+    }
+  }
+
+  const showNav = ['home','connect','wallet','profile','session'].includes(screen);
+
+  const bodyBg = theme === 'midnight'
+    ? 'radial-gradient(ellipse 100% 70% at 10% 5%, rgba(14,26,62,0.9) 0%, transparent 60%), #030510'
+    : theme === 'dark'
+    ? 'radial-gradient(ellipse 100% 70% at 10% 5%, rgba(37,57,128,0.7) 0%, transparent 60%), #0a1128'
+    : undefined; // use body CSS gradient
+
+  return (
+    <div style={{
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      minHeight: '100vh', background: bodyBg,
+    }}>
+      <IOSDevice dark={isDark}>
+        <IOSStatusBar dark={darkBar} time="9:41" />
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', minHeight: 0 }}>
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflowY: 'auto', minHeight: 0 }}>
+            {renderScreen()}
+          </div>
+          {showNav && (
+            <BottomNav
+              active={navTab}
+              onHome={goHome} onConnect={goConnect} onWallet={goWallet} onProfile={goProfile}
+              theme={theme}
+            />
+          )}
+        </div>
+      </IOSDevice>
+
+      {/* Tweaks Panel */}
+      <TweaksPanel title="Novalink v2 Tweaks">
+        <TweakSection label="Theme">
+          <TweakRadio
+            label="Theme"
+            value={theme}
+            options={[
+              { value: 'light',    label: 'Light' },
+              { value: 'dark',     label: 'Dark' },
+              { value: 'midnight', label: 'Midnight' },
+            ]}
+            onChange={v => setTweak('theme', v)}
+          />
+        </TweakSection>
+        <TweakSection label="Screen">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            {[
+              ['splash','Splash'],['login','Login'],['signup','Sign Up'],
+              ['home','Dashboard'],['connect','Location Entry'],['bundle','Bundle Select'],
+              ['session','Active Session'],['wallet','Wallet'],['topup','Top Up'],['profile','Profile'],
+            ].map(([s, label]) => (
+              <button key={s} onClick={() => setScreen(s)} style={{
+                background: screen === s ? '#1B2C6B' : '#F3F4F6',
+                color: screen === s ? '#fff' : '#374151',
+                border: 'none', borderRadius: 8, padding: '7px 12px',
+                fontFamily: "'DM Sans', sans-serif", fontSize: 12, fontWeight: 600,
+                cursor: 'pointer', textAlign: 'left',
+                boxShadow: screen === s ? '0 2px 8px rgba(27,44,107,0.25)' : 'none',
+              }}>{label}</button>
+            ))}
+          </div>
+        </TweakSection>
+        <TweakSection label="Wallet Balance">
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            {[5, 20, 42, 100].map(v => (
+              <button key={v} onClick={() => setWalletBalance(v)} style={{
+                background: walletBalance === v ? '#C99519' : '#F3F4F6',
+                color: walletBalance === v ? '#fff' : '#374151',
+                border: 'none', borderRadius: 8, padding: '6px 12px',
+                fontFamily: "'DM Sans', sans-serif", fontSize: 12, fontWeight: 600, cursor: 'pointer',
+                boxShadow: walletBalance === v ? '0 2px 8px rgba(201,149,25,0.3)' : 'none',
+              }}>GH₵{v}</button>
+            ))}
+          </div>
+        </TweakSection>
+      </TweaksPanel>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
